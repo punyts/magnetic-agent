@@ -1,0 +1,53 @@
+{
+    "name": "@punyts/magnetic-agent",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Magnetic's agent: the turn loop over the Claude API, its system prompt, models and web tools, behind statenet's EdgeAgent port",
+    "type": "module",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./testing": {
+            "types": "./dist/testing/index.d.ts",
+            "default": "./dist/testing/index.js"
+        }
+    },
+    "files": [
+        "dist",
+        "LICENSE",
+        "README.md",
+        "CHANGELOG.md"
+    ],
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test": "vitest run"
+    },
+    "keywords": [
+        "punyts",
+        "magnetic",
+        "agent",
+        "stateui"
+    ],
+    "author": "",
+    "license": "FSL-1.1-ALv2",
+    "dependencies": {
+        "@anthropic-ai/sdk": "^1.7.0",
+        "@punyts/core": "^1.0.0",
+        "@punyts/statenet": "^0.1.0",
+        "@punyts/stateui-app": "^0.1.0"
+    },
+    "devDependencies": {
+        "@punyts/stateui-components": "^0.1.0",
+        "@types/node": "^26.1.1",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.10"
+    }
+}
