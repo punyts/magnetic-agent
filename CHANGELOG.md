@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **The short path chooses a presentation facet.** Its first step makes the theme from a preset, then a presentation
+  facet that suits the subject (`ui_guide presentation`). Test: `npm test`.
 - **Magnetic's agent in its own repo.** The turn loop (`AgentTurns`), the Claude API port (`AgentModel`,
   `ClaudeModel`), Magnetic's system prompt (`instructions.ts`), the model menu (`models.ts`), the API's web tools
   (`webTools.ts`), the image-host rule after a web call (`imageHosts.ts`) and the scripted `MockAgentModel`

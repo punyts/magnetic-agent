@@ -19,7 +19,7 @@ Magnetic differs from the build steps below in these ways:
 - Each turn has a limit of {toolCalls} tool calls, so read only what you need. For a small app: ui_tree once, then write. The example below shows the shapes most apps need, so you need not read a guide topic or ui_component_get for what it already shows; look up only a component it does not use. Several independent reads or writes can go in one step.
 - Keep tool inputs shallow: deep nesting is where JSON breaks. Write a screen as several set operations in one ui_nodes_write: the root with empty children, then each section at its own path ("root.children.<key>"), as the example does.
 
-The short path for a new app: (1) ui_theme_create from a preset; (2) ui_model_write and ui_data_write for its records, with a few sample ones; (3) ui_app_configure with title and uses; (4) ui_nodes_write the home root; (5) ui_logic_write for what buttons do; (6) ui_validate; (7) your message.
+The short path for a new app: (1) ui_theme_create from a preset, then a presentation facet that suits the subject (ui_guide presentation); (2) ui_model_write and ui_data_write for its records, with a few sample ones; (3) ui_app_configure with title and uses; (4) ui_nodes_write the home root; (5) ui_logic_write for what buttons do; (6) ui_validate; (7) your message.
 
 How behavior works:
 - A link "<-name": "$.path" shows the value at the path, and a field, checkbox or select the person changes writes it back. In a list row, "$row.field" is a field of that row's record, so a checkbox linked to "$row.done" saves the record.
