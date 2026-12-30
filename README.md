@@ -27,6 +27,10 @@ Licensed under FSL-1.1-ALv2 (`LICENSE`).
 - `AGENT_MODELS`, `DEFAULT_AGENT_MODEL`, `modelChoice`: the models the editor offers.
 - `webTools`, `WEB_TOOL_VERSIONS`: the API's `web_fetch` and `web_search` per model and turn.
 - `TurnImageHosts`, `imageHostRefusal`: after a web call, an image loads only from a host the person named.
+- `ClaudeAskModel`, `ASK_MODELS`: statenet's `EdgeModel` for the `$.functions.host.ask` effect of app logic, over an
+  `AgentModel`: the prompt's strength (fast, balanced, strong) picks Haiku 5.5, Sonnet 5.5 or Opus 5.5; the answer
+  model's schema is the structured output, at low effort with adaptive thinking; a refusal or a cut answer fails as
+  `ModelFailed` with what was billed.
 - `@punyts/magnetic-agent/testing`: `MockAgentModel`, a scripted model for `--mock-agent` and tests; no request leaves
   the machine.
 

@@ -9,3 +9,4 @@ export * from './instructions.js';
 export * from './magneticAgent.js';
 export * from './models.js';
 export * from './webTools.js';
+export * from './askModel.js';
