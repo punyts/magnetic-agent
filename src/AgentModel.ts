@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { BetaMessage, BetaMessageStreamParams } from '@anthropic-ai/sdk/resources/beta/messages/messages';
-import { costOf } from '@punyts/statenet/edge';
+import { costOf, pinnedTransport, transportFetch } from '@punyts/statenet/edge';
 
 export type ModelRequest = BetaMessageStreamParams;
 export type ModelMessage = BetaMessage;
@@ -40,9 +40,13 @@ export interface AgentModel {
     request(params: ModelRequest, listener: ModelListener, signal: AbortSignal): Promise<ModelMessage>;
 }
 
+/** How long the Claude API may take to start its answer; the stream then runs as long as it needs */
+const ANSWER_START_MS = 600_000;
+
 /**
  * The Claude API, through the official SDK. Credentials come from the environment (`ANTHROPIC_API_KEY` and the rest);
- * the client is made at the first request, so a server without them starts and only its agent turns fail
+ * the client is made at the first request, so a server without them starts and only its agent turns fail. The SDK's
+ * requests go out through the http primitive's pinned transport (`transportFetch`), so it holds no network of its own
  */
 export class ClaudeModel implements AgentModel {
     private client: Anthropic | undefined;
@@ -50,7 +54,7 @@ export class ClaudeModel implements AgentModel {
     constructor(private readonly given?: Anthropic) {}
 
     async request(params: ModelRequest, listener: ModelListener, signal: AbortSignal): Promise<ModelMessage> {
-        this.client ??= this.given ?? new Anthropic();
+        this.client ??= this.given ?? new Anthropic({ fetch: transportFetch(pinnedTransport(), { timeoutMs: ANSWER_START_MS }) });
         const stream = this.client.beta.messages.stream(params, { signal });
         // The model the answer started on: after a fallback block the stream's message names the fallback model
         let started: string | undefined;
