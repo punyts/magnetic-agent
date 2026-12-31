@@ -40,9 +40,9 @@ export function webTools(model: string, web: TurnWeb): Anthropic.Beta.Messages.B
     if (web.mode === 'off') return [];
     const versions = WEB_TOOL_VERSIONS[model] ?? BASIC;
     const domains = web.domains !== undefined && web.domains.length > 0 ? { allowed_domains: [...web.domains] } : {};
-    const fetch = { type: versions.fetch, name: 'web_fetch', max_uses: WEB_FETCH_LIMITS.maxUses, max_content_tokens: WEB_FETCH_LIMITS.maxContentTokens, ...domains } as Anthropic.Beta.Messages.BetaToolUnion;
-    if (web.mode === 'fetch') return [fetch];
-    return [fetch, { type: versions.search, name: 'web_search', max_uses: WEB_SEARCH_MAX_USES, ...domains } as Anthropic.Beta.Messages.BetaToolUnion];
+    const fetchTool = { type: versions.fetch, name: 'web_fetch', max_uses: WEB_FETCH_LIMITS.maxUses, max_content_tokens: WEB_FETCH_LIMITS.maxContentTokens, ...domains } as Anthropic.Beta.Messages.BetaToolUnion;
+    if (web.mode === 'fetch') return [fetchTool];
+    return [fetchTool, { type: versions.search, name: 'web_search', max_uses: WEB_SEARCH_MAX_USES, ...domains } as Anthropic.Beta.Messages.BetaToolUnion];
 }
 
 /** The web tools' names, the server tool calls the agent's loop shows and counts */

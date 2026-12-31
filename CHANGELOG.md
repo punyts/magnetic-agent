@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **`webTools` names its web fetch tool `fetchTool`.** A local named `fetch` read as a network call to the hard IP scan
+  (statenet-server's `src/hardipGuarantees.test.ts`).
 - **Only `AgentModel.ts` imports the Claude SDK as a value.** `isBadToolJson`, `isMissingKey` and the new `isRateLimited` moved from `AgentTurns.ts` to `AgentModel.ts`, whose `ClaudeModel` gives its client the http transport; `AgentTurns.ts` imports the SDK's types only, as statenet-server's `src/hardipGuarantees.test.ts` requires. Test: `npm test`.
 - **The Claude API's requests go through the http primitive.** `ClaudeModel` makes its SDK client with `fetch: transportFetch(pinnedTransport())`, so the SDK holds no network of its own. Covered by statenet-server's `src/hardipGuarantees.test.ts`.
 - **`ClaudeAskModel` is an `EdgeModelProvider`.** Breaking. It takes stateui-app's `ModelPrompt`, answers a `ModelAnswer` and fails with stateui-app's `ModelFailed`. Test: `src/askModel.test.ts`.
