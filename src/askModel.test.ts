@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ModelFailed } from '@punyts/statenet/edge';
-import type { ModelQuestion } from '@punyts/statenet/edge';
+import { ModelFailed } from '@punyts/stateui-app/core';
+import type { ModelPrompt } from '@punyts/stateui-app/core';
 import { ASK_MODELS, ClaudeAskModel } from './askModel.js';
 import type { AgentModel } from './AgentModel.js';
 
-const QUESTION: ModelQuestion = {
+const QUESTION: ModelPrompt = {
     instructions: 'Give the parcel a title.',
     input: { text: 'a small lamp' },
     schema: { type: 'object', properties: { title: { type: 'string' } }, required: ['title'], additionalProperties: false },
