@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk';
+import type Anthropic from '@anthropic-ai/sdk';
 import { report as reportCategory } from '@punyts/core';
 import { asAgent, CONTEXT_TOGGLES, MAGNETIC_AGENT_ID, msSince, NO_WEB, withheldTools } from '@punyts/statenet/edge';
 import type { AgentEvent, BudgetStore, ChatEntry, ChatStore, ContextToggle, TokenUsage, ToolLine, TurnApp, TurnOutcome, TurnView, TurnWeb } from '@punyts/statenet/edge';
@@ -7,7 +7,7 @@ import { archetypeLoadedBy, KitSession, kitNotLoaded } from '@punyts/statenet/st
 import type { Kit, ToolOutcome, UiToolDefinition } from '@punyts/statenet/stateui';
 import { DEFAULT_ARCHETYPE, isArchetype } from '@punyts/stateui-app/core';
 import type { Archetype } from '@punyts/stateui-app/core';
-import { partialAnswerOf } from './AgentModel.js';
+import { isBadToolJson, isMissingKey, isRateLimited, partialAnswerOf } from './AgentModel.js';
 import type { AgentModel, ModelMessage, ModelRequest } from './AgentModel.js';
 import { CHECKED_TOOLS, TurnImageHosts, emptyImageHostMemory, imageHostRefusal, namedHosts } from './imageHosts.js';
 import type { ImageHostMemory } from './imageHosts.js';
@@ -102,21 +102,6 @@ const clip = (text: string, size: number): string => (text.length <= size ? text
 
 /** The note added to the last message when a tool input was not JSON, before the request is sent again */
 export const SMALLER_INPUTS_NOTE = 'Your last tool call was not valid JSON, so it was not run. Write it again with shallower inputs: set the root with empty children, then each section as its own set operation at "root.children.<key>".';
-
-/**
- * A tool input the model streamed that is not JSON: the SDK rejects the stream with a SyntaxError, or with its own
- * error naming the tool parameter JSON. Never an API error
- */
-export function isBadToolJson(error: unknown): boolean {
-    if (error instanceof Anthropic.APIError || !(error instanceof Error)) return false;
-    return error instanceof SyntaxError || /tool parameter JSON/i.test(error.message);
-}
-
-/** No usable API key: an authentication error from the API, or the SDK finding no key. The message is not searched further, as it may quote the model's text */
-export function isMissingKey(error: unknown): boolean {
-    if (error instanceof Anthropic.AuthenticationError) return true;
-    return !(error instanceof Anthropic.APIError) && error instanceof Error && !isBadToolJson(error) && error.message.startsWith('Could not resolve authentication method');
-}
 
 /** Adds the note asking for smaller inputs to the last message, once */
 function askForSmallerInputs(messages: Anthropic.Beta.Messages.BetaMessageParam[]): void {
@@ -571,7 +556,7 @@ export class AgentTurns {
         } catch (error) {
             outcome = signal.aborted ? 'stopped' : outcome === 'limit' ? 'limit' : 'failed';
             if (outcome === 'failed') {
-                message = isMissingKey(error) ? 'The agent is not set up on this server (no valid API key).' : error instanceof Anthropic.RateLimitError ? 'The agent is busy right now. Please try again in a minute.' : 'The agent ran into a problem and stopped.';
+                message = isMissingKey(error) ? 'The agent is not set up on this server (no valid API key).' : isRateLimited(error) ? 'The agent is busy right now. Please try again in a minute.' : 'The agent ran into a problem and stopped.';
                 report.info('Agent turn failed', { userId, appId: app.id, error: error instanceof Error ? error.message : String(error) });
             } else if (outcome === 'stopped') message = 'Stopped.';
         } finally {

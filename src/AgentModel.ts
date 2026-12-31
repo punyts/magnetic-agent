@@ -82,3 +82,23 @@ export function partialModel(started: string, served: string, usage: ModelMessag
     if (started === served || (usage.iterations ?? []).length > 0) return started;
     return costOf(served, usage) > costOf(started, usage) ? served : started;
 }
+
+/**
+ * A tool input the model streamed that is not JSON: the SDK rejects the stream with a SyntaxError, or with its own
+ * error naming the tool parameter JSON. Never an API error
+ */
+export function isBadToolJson(error: unknown): boolean {
+    if (error instanceof Anthropic.APIError || !(error instanceof Error)) return false;
+    return error instanceof SyntaxError || /tool parameter JSON/i.test(error.message);
+}
+
+/** No usable API key: an authentication error from the API, or the SDK finding no key. The message is not searched further, as it may quote the model's text */
+export function isMissingKey(error: unknown): boolean {
+    if (error instanceof Anthropic.AuthenticationError) return true;
+    return !(error instanceof Anthropic.APIError) && error instanceof Error && !isBadToolJson(error) && error.message.startsWith('Could not resolve authentication method');
+}
+
+/** The API refused the request for its rate limit */
+export function isRateLimited(error: unknown): boolean {
+    return error instanceof Anthropic.RateLimitError;
+}
